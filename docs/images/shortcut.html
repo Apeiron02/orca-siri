@@ -1,0 +1,94 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Orca Assistant shortcut</title>
+<!-- Source of shortcut-en.png and shortcut-tr.png. Open with ?lang=en or ?lang=tr. -->
+<style>
+  body { margin: 0; width: 900px; background: #000; color: #fff; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { display: flex; gap: 20px; padding: 20px; align-items: flex-start; }
+  section { width: 420px; }
+  h1 { font-size: 19px; margin: 0 0 14px; text-align: center; }
+  .card { background: #1c1c1e; border-radius: 14px; padding: 11px 13px; margin-bottom: 9px; }
+  .in { margin-left: 26px; }
+  .in2 { margin-left: 52px; }
+  .icon { display: inline-block; width: 24px; height: 24px; line-height: 24px; border-radius: 6px; text-align: center; margin-right: 8px; font-weight: 700; vertical-align: middle; }
+  .chip { display: inline-block; color: #3a9bff; background: #0a84ff24; border-radius: 6px; padding: 0 7px; }
+  .body { border-top: 1px solid #38383a; margin-top: 8px; padding-top: 8px; }
+  .mark { float: right; background: #30d158; color: #000; border-radius: 50%; width: 22px; height: 22px; line-height: 22px; text-align: center; font-weight: 700; font-size: 13px; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid #38383a; }
+  .head { font-weight: 600; margin-bottom: 6px; }
+  .head .mark { float: left; margin-right: 8px; }
+  .dim { color: #98989f; }
+</style>
+<main><section id="steps"></section><section id="settings"></section></main>
+<script>
+const chip = (text) => `<span class="chip">${text}</span>`
+const icon = (color, glyph) => `<span class="icon" style="background:${color}">${glyph}</span>`
+const icons = {
+  url: icon('#2c6fbb', '∞'), text: icon('#e0a800', '≡'), repeat: icon('#8e8e93', '⟳'), ask: icon('#32ade6', '+'),
+  get: icon('#30b350', '↓'), dict: icon('#ff9500', '▤'), speak: icon('#ff453a', '♪'), flow: icon('#8e8e93', 'Y'), stop: icon('#8e8e93', '■')
+}
+const L = {
+  en: {
+    title: 'Orca Assistant', key: 'KEY', textTitle: 'Text', prompt: 'What should I do?', route: '/ask', say: 'say', done: 'done',
+    repeat: `${chip('10')} times`, repeatPre: 'Repeat ',
+    ask: (p) => `Ask for ${chip('Text')} with ${chip(p)}`,
+    get: (u, r) => `Get contents of ${chip(u + ' ' + r)}`,
+    value: (k) => `Get ${chip('Value')} for ${chip(k)} in ${chip('Contents of URL')}`,
+    speak: `Speak ${chip('Dictionary Value')}`,
+    cond: `If ${chip('Dictionary Value')} ${chip('has any value')}`,
+    stop: 'Stop this shortcut', otherwise: 'Otherwise', endIf: 'End If', endRepeat: 'End Repeat',
+    a: 'Get Contents of URL (tap the arrow)', method: 'Method', header: 'Header', body: 'Request Body',
+    textVar: 'Text', input: 'Provided Input', field: 'text',
+    b: 'Speak Text (tap the arrow)', wait: 'Wait Until Finished', on: 'On', language: 'Language', voice: 'English (US)',
+    c: 'Before sharing: details (ⓘ) → Setup → Add Question', onUrl: 'URL box', onText: 'Text box',
+    q1: 'Paste the Address shown by the bridge', q2: 'Paste the Key shown by the bridge',
+    note: 'Illustration, not a screenshot'
+  },
+  tr: {
+    title: 'Orca Asistan', key: 'ANAHTAR', textTitle: 'Metin', prompt: 'Ne yapayım?', route: '/sor', say: 'soyle', done: 'bitti',
+    repeat: `${chip('10 kez')} Yinele`, repeatPre: '',
+    ask: (p) => `${chip(p)} ile ${chip('Metin')} iste`,
+    get: (u, r) => `${chip(u + ' ' + r)} içeriğini al`,
+    value: (k) => `Al: ${chip('URL’nin İçeriği')} girişindeki ${chip(k)} için ${chip('Değer')}`,
+    speak: `Seslendir: ${chip('Sözlük Değeri')}`,
+    cond: `Eğer ${chip('Sözlük Değeri')} ${chip('herhangi bir değeri var')}`,
+    stop: 'Bu kestirmeyi durdur', otherwise: 'Aksi halde', endIf: 'Son Eğer', endRepeat: 'Yinelemeyi Bitir',
+    a: 'URL’nin İçeriğini Al (oka dokun)', method: 'Yöntem', header: 'Başlık', body: 'İstek Gövdesi',
+    textVar: 'Metin', input: 'Sağlanan Giriş', field: 'metin',
+    b: 'Metni Seslendir (oka dokun)', wait: 'Bitene Kadar Bekle', on: 'Açık', language: 'Dil', voice: 'Türkçe (Türkiye)',
+    c: 'Paylaşmadan önce: ayrıntılar (ⓘ) → Kurulum → Soru Ekle', onUrl: 'URL kutusu', onText: 'Metin kutusu',
+    q1: 'Köprünün gösterdiği Adresi yapıştır', q2: 'Köprünün gösterdiği Anahtarı yapıştır',
+    note: 'Çizimdir, ekran görüntüsü değil'
+  }
+}
+const t = L[new URLSearchParams(location.search).get('lang')] ?? L.en
+const card = (html, level = '') => `<div class="card ${level}">${html}</div>`
+const mark = (letter) => `<span class="mark">${letter}</span>`
+const row = (name, value) => `<div class="row"><span class="dim">${name}</span><span>${value}</span></div>`
+
+document.getElementById('steps').innerHTML = [
+  `<h1>${t.title}</h1>`,
+  card(icons.url + chip('http://100.x.y.z:8765')),
+  card(`${icons.text}${t.textTitle}<div class="body">${t.key}</div>`),
+  card(icons.repeat + t.repeatPre + t.repeat),
+  card(icons.ask + t.ask(t.prompt), 'in'),
+  card(mark('A') + icons.get + t.get('URL', t.route), 'in'),
+  card(icons.dict + t.value(t.say), 'in'),
+  card(mark('B') + icons.speak + t.speak, 'in'),
+  card(icons.dict + t.value(t.done), 'in'),
+  card(icons.flow + t.cond, 'in'),
+  card(icons.stop + t.stop, 'in2'),
+  card(icons.flow + t.otherwise, 'in'),
+  card(icons.flow + t.endIf, 'in'),
+  card(icons.repeat + t.endRepeat)
+].join('')
+
+document.getElementById('settings').innerHTML = [
+  '<h1>&nbsp;</h1>',
+  card(`<div class="head">${mark('A')}${t.a}</div>` + row(t.method, chip('POST')) +
+    row(`${t.header}: Authorization`, `Bearer ${chip(t.textVar)}`) + row(t.body, chip('JSON')) + row(t.field, chip(t.input))),
+  card(`<div class="head">${mark('B')}${t.b}</div>` + row(t.wait, t.on) + row(t.language, chip(t.voice))),
+  card(`<div class="head">${mark('C')}${t.c}</div>` + row(t.onUrl, t.q1) + row(t.onText, t.q2)),
+  `<div class="dim" style="text-align:center">${t.note}</div>`
+].join('')
+</script>
